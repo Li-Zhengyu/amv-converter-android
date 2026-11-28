@@ -7,6 +7,7 @@ import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
+import android.provider.DocumentsContract;
 import android.provider.MediaStore;
 import android.util.Log;
 
@@ -40,6 +41,8 @@ import java.util.List;
 public final class OutputSaver {
 
     public static final String SUBDIR = "AMV";
+    /** Preference holding a SAF tree uri when the user chose a custom output folder. */
+    public static final String PREF_SAVE_TREE = "save_tree_uri";
     private static final String MIME = "video/x-amv";
     private static final String TAG = "OutputSaver";
 
@@ -75,6 +78,18 @@ public final class OutputSaver {
 
     public static Result save(Context context, File source, String displayName) throws IOException {
         List<String> problems = new ArrayList<>();
+
+        // 0. a folder the user picked in "save location" wins over the automatic locations
+        String tree = context.getSharedPreferences("amv", Context.MODE_PRIVATE)
+                .getString(PREF_SAVE_TREE, null);
+        if (tree != null) {
+            try {
+                return viaTree(context, Uri.parse(tree), source, displayName);
+            } catch (Throwable t) {
+                problems.add("自定义文件夹: " + describe(t));
+                Log.w(TAG, "custom save folder failed", t);
+            }
+        }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             // 1. the natural home for it
@@ -169,6 +184,39 @@ public final class OutputSaver {
         }
         Result r = new Result();
         r.uri = target;
+        return r;
+    }
+
+    private static Result viaTree(Context context, Uri tree, File source, String displayName)
+            throws IOException {
+        ContentResolver cr = context.getContentResolver();
+        Uri doc = null;
+        Throwable last = null;
+        for (String mime : new String[]{MIME, "application/octet-stream", "video/mp4"}) {
+            try {
+                doc = DocumentsContract.createDocument(cr, tree, mime, displayName);
+                if (doc != null) break;
+            } catch (Throwable t) {
+                last = t;
+            }
+        }
+        if (doc == null) {
+            throw new IOException(last == null ? "无法在所选文件夹创建文件" : describe(last));
+        }
+        try {
+            OutputStream out = cr.openOutputStream(doc);
+            if (out == null) throw new IOException("openOutputStream 返回空");
+            copy(source, out);
+        } catch (Throwable t) {
+            try {
+                DocumentsContract.deleteDocument(cr, doc);
+            } catch (Throwable ignored) {
+            }
+            throw new IOException(describe(t));
+        }
+        Result r = new Result();
+        r.uri = doc;
+        r.where = "自定义文件夹/" + displayName;
         return r;
     }
 

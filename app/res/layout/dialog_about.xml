@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="18dp">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="关于 AMV 转换器"
+                android:textColor="@color/text_primary"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvAboutVersion"
+                style="@style/AmvHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="版本 1.8" />
+
+            <TextView
+                android:id="@+id/tvAboutBuild"
+                style="@style/AmvHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="构建日期" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="14dp"
+                android:background="@color/divider" />
+
+            <TextView
+                style="@style/AmvSection"
+                android:text="开发者" />
+
+            <Button
+                android:id="@+id/btnAboutBili"
+                style="@style/AmvButton"
+                android:layout_width="match_parent"
+                android:layout_marginTop="2dp"
+                android:text="B 站主页" />
+
+            <Button
+                android:id="@+id/btnAboutVideo"
+                style="@style/AmvButton"
+                android:layout_width="match_parent"
+                android:layout_marginTop="6dp"
+                android:text="使用介绍视频（B 站）"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/btnAboutRepo"
+                style="@style/AmvButton"
+                android:layout_width="match_parent"
+                android:layout_marginTop="6dp"
+                android:text="GitHub 开源仓库" />
+
+            <TextView
+                style="@style/AmvSection"
+                android:text="反馈" />
+
+            <Button
+                android:id="@+id/btnAboutIssue"
+                style="@style/AmvButton"
+                android:layout_width="match_parent"
+                android:layout_marginTop="2dp"
+                android:text="提交 GitHub Issue" />
+
+            <Button
+                android:id="@+id/btnAboutMail"
+                style="@style/AmvButton"
+                android:layout_width="match_parent"
+                android:layout_marginTop="6dp"
+                android:text="邮件反馈"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/btnAboutUpdate"
+                style="@style/AmvButton"
+                android:layout_width="match_parent"
+                android:layout_marginTop="6dp"
+                android:text="检查更新" />
+
+            <TextView
+                style="@style/AmvHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="纯本地转换，不上传任何文件 · Apache-2.0 开源许可" />
+
+            <Button
+                android:id="@+id/btnAboutClose"
+                style="@style/AmvButtonPrimary"
+                android:layout_width="match_parent"
+                android:layout_marginTop="14dp"
+                android:text="关闭" />
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

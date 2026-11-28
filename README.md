@@ -6,13 +6,14 @@
 
 ![license](https://img.shields.io/badge/license-Apache--2.0-blue)
 ![platform](https://img.shields.io/badge/platform-Android%205.0%2B-green)
-![size](https://img.shields.io/badge/APK-1.7%20MB-orange)
+![size](https://img.shields.io/badge/APK-1.8%20MB-orange)
 ![deps](https://img.shields.io/badge/dependencies-none-lightgrey)
 
-上传到 GitHub 后，取消下面这行注释并把 Li-Zhengyu/amv-converter-android 换成你的仓库：
-![core tests](https://github.com/Li-Zhengyu/amv-converter-android/actions/workflows/core-tests.yml/badge.svg)
+<!-- 上传到 GitHub 后，取消下面这行注释并把 <owner>/<repo> 换成你的仓库：
+![core tests](https://github.com/<owner>/<repo>/actions/workflows/core-tests.yml/badge.svg)
+-->
 
-> **English**: A ~1.7 MB Android app that converts video, animated GIFs, images and audio into
+> **English**: A ~1.8 MB Android app that converts video, animated GIFs, images and audio into
 > the AMV format used by cheap MP3/MP4/MP5 players - and plays them back, since Android has no
 > AMV support at all. The AMV encoder, decoder, container reader/writer and scaler are original
 > pure-Java code; no FFmpeg is bundled or linked. The format itself was reverse engineered from
@@ -46,6 +47,8 @@
 | **系统打开方式** | 文件管理器或分享里点 `.amv`，可选本 App 打开 |
 | **参数** | 7 档分辨率 / 7 档帧率 / 3 种画面适配 / 3 档体积，含**实测可播放的推荐组合** |
 | **后台浮窗** | 可选：在其他应用上层显示进度，一键锁定后台，熄屏后转换继续（需「显示在其他应用上层」权限） |
+| **保存位置** | 默认存入相册可见的 `Movies/AMV`，可在设置里用系统文件夹选择器改成任意目录 |
+| **更新与关于** | 启动自动检查新版本（支持 Release 标记强制更新）、手动检查；关于页含版本号、构建日期、B 站 / GitHub / Issue / 邮箱反馈入口 |
 | **界面** | 亚克力动态背景（内置预模糊视频，30fps 静音循环，不占 UI 线程）、跟随系统深浅色、平板居中布局 |
 
 **输入格式**：MP4 / MKV / WebM / AVI / MOV / 3GP / TS / FLV 等（取决于设备解码器）、
@@ -53,6 +56,7 @@ GIF、JPG / PNG / WebP、MP3 / M4A / AAC / WAV / FLAC / OGG。
 
 **转换本身不需要任何权限**（安卓 10+）：选文件用系统文件选择器，保存走 MediaStore。
 只有可选的**后台浮窗**需要「显示在其他应用上层」权限（Android 6+），不开启也完全不影响转换。
+`INTERNET` 权限仅用于检查更新和打开关于页里的链接，转换过程不联网。
 
 ---
 

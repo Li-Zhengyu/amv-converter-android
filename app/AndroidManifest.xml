@@ -1,8 +1,12 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.amvconverter.app"
-    android:versionCode="8"
-    android:versionName="1.7">
+    android:versionCode="9"
+    android:versionName="1.8">
+
+    <!-- Only used by the update check and by "open link" buttons in the About sheet. The
+         conversion itself never touches the network. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Old devices only; on API 29+ saving goes through MediaStore and needs nothing. -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"

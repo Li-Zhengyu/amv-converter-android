@@ -55,7 +55,8 @@ public final class MainActivity extends Activity implements ConversionState.Obse
     private static final int REQ_SAVE_AS = 1003;
     private static final int REQ_LEGACY_PERM = 1004;
     private static final int REQ_OVERLAY_PERM = 1006;
-    private static final String PREFS = "amv";
+    private static final int REQ_SAVE_TREE = 1007;
+    static final String PREFS = "amv";
     private static final String PREF_MULTI_HINT = "multi_hint_shown";
 
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -70,6 +71,8 @@ public final class MainActivity extends Activity implements ConversionState.Obse
             btnPlayResult, btnOpenPlayer, btnClearBatch, btnOverlay;
     private LinearLayout rowSize, rowFps, rowFit, rowQuality;
     private ProgressBar progress;
+    private Button btnAbout, btnChangeSave, btnResetSave;
+    private TextView tvSaveLocation;
 
     /** Single-file state. */
     private InputInfo info;
@@ -114,6 +117,7 @@ public final class MainActivity extends Activity implements ConversionState.Obse
         wireActions();
         updateEstimate();
         updateRangeText();
+        updateSaveLocation();
         ConversionState.addObserver(this);
 
         new Thread(new Runnable() {
@@ -121,6 +125,7 @@ public final class MainActivity extends Activity implements ConversionState.Obse
         }, "amv-selftest").start();
 
         handleIncoming(getIntent());
+        UpdateChecker.check(this, false);
     }
 
     @Override
@@ -182,6 +187,10 @@ public final class MainActivity extends Activity implements ConversionState.Obse
         rowFit = (LinearLayout) findViewById(R.id.rowFit);
         rowQuality = (LinearLayout) findViewById(R.id.rowQuality);
         progress = (ProgressBar) findViewById(R.id.progress);
+        btnAbout = (Button) findViewById(R.id.btnAbout);
+        tvSaveLocation = (TextView) findViewById(R.id.tvSaveLocation);
+        btnChangeSave = (Button) findViewById(R.id.btnChangeSave);
+        btnResetSave = (Button) findViewById(R.id.btnResetSave);
     }
 
     private void setupChips() {
@@ -238,6 +247,15 @@ public final class MainActivity extends Activity implements ConversionState.Obse
         });
         btnOverlay.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { toggleOverlay(); }
+        });
+        btnAbout.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { AboutDialog.show(MainActivity.this); }
+        });
+        btnChangeSave.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { chooseSaveFolder(); }
+        });
+        btnResetSave.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { resetSaveFolder(); }
         });
         previewBox.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -502,6 +520,43 @@ public final class MainActivity extends Activity implements ConversionState.Obse
         }
     }
 
+    // ------------------------------------------------------------------ save location
+
+    /** Lets the result folder be changed; the default is the gallery-visible Movies/AMV. */
+    private void chooseSaveFolder() {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        try {
+            startActivityForResult(i, REQ_SAVE_TREE);
+        } catch (Throwable t) {
+            toast("无法打开文件夹选择器");
+        }
+    }
+
+    private void resetSaveFolder() {
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                .remove(OutputSaver.PREF_SAVE_TREE).apply();
+        updateSaveLocation();
+        toast("已恢复默认保存位置");
+    }
+
+    private void updateSaveLocation() {
+        if (tvSaveLocation == null) return;
+        String raw = getSharedPreferences(PREFS, MODE_PRIVATE)
+                .getString(OutputSaver.PREF_SAVE_TREE, null);
+        if (raw == null) {
+            tvSaveLocation.setText("相册 · Movies/AMV（默认）");
+            return;
+        }
+        String label = Uri.parse(raw).getLastPathSegment();
+        if (label != null && label.startsWith("primary:")) {
+            label = "内部存储/" + label.substring("primary:".length());
+        }
+        tvSaveLocation.setText(label == null ? "自定义文件夹" : label);
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
@@ -539,6 +594,23 @@ public final class MainActivity extends Activity implements ConversionState.Obse
             }
             if (uris.size() > 1) toast("已选 " + uris.size() + " 个文件，进入批量模式");
             setSources(uris);
+            return;
+        }
+
+        if (requestCode == REQ_SAVE_TREE) {
+            if (data.getData() == null) return;
+            Uri tree = data.getData();
+            try {
+                getContentResolver().takePersistableUriPermission(tree,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                        .putString(OutputSaver.PREF_SAVE_TREE, tree.toString()).apply();
+                updateSaveLocation();
+                toast("保存位置已更改");
+            } catch (Throwable t) {
+                toast("无法保留该文件夹的访问权限：" + t.getMessage());
+            }
             return;
         }
 
